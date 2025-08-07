@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Base64 File Converter</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 30px;
+      text-align: center;
+    }
+    section {
+      margin: 40px 0;
+      border: 1px solid #ccc;
+      padding: 20px;
+      border-radius: 8px;
+    }
+    input, button {
+      margin: 10px;
+      padding: 10px;
+    }
+    a {
+      display: block;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Base64 File Converter</h1>
+
+  <!-- Encode Section -->
+  <section>
+    <h2>Encode File to Base64</h2>
+    <input type="file" id="fileToEncode"><br>
+    <button onclick="encodeFile()">Convert and Download .txt</button><br>
+    <a id="downloadEncoded" download="base64.txt" style="display:none;">Download Base64</a>
+  </section>
+
+  <!-- Decode Section -->
+  <section>
+    <h2>🔓 Decode Base64 to File</h2>
+    <input type="file" id="base64Input" accept=".txt"><br>
+    <input type="text" id="originalFilename" placeholder="Original filename filename (with extension Ex. mp4, pdf, mp3)"><br>
+    <button onclick="decodeBase64()">Convert and Download Original</button><br>
+    <a id="downloadDecoded" style="display:none;">Download Original File</a>
+  </section>
+
+  <script>
+    function encodeFile() {
+      const input = document.getElementById('fileToEncode');
+      const file = input.files[0];
+
+      if (!file) return alert('Please choose a file to encode.');
+
+      const reader = new FileReader();
+      reader.onload = function () {
+        const base64 = reader.result.split(',')[1]; // Remove header
+        const blob = new Blob([base64], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+
+        const link = document.getElementById('downloadEncoded');
+        link.href = url;
+        link.style.display = 'inline-block';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function decodeBase64() {
+      const input = document.getElementById('base64Input');
+      const filename = document.getElementById('originalFilename').value.trim();
+
+      if (!input.files[0]) return alert('Please choose a Base64 .txt file.');
+      if (!filename) return alert('Please enter the original filename (with extension Ex. mp4, pdf, mp3).');
+
+      const reader = new FileReader();
+      reader.onload = function () {
+        const base64 = reader.result.trim();
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+
+        const blob = new Blob([bytes]);
+        const url = URL.createObjectURL(blob);
+
+        const link = document.getElementById('downloadDecoded');
+        link.href = url;
+        link.download = filename;
+        link.style.display = 'inline-block';
+      };
+      reader.readAsText(input.files[0]);
+    }
+  </script>
+
+</body>
+</html>
